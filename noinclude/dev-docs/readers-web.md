@@ -39,10 +39,9 @@ The main document is shown on the left; any connected documents open in tabs on 
 
 ## Specs
 
-Spec files live in [../specs/](../specs/):
-- [HDOC_spec.md](../specs/HDOC_spec.md) — full HDOC format specification
-- [CDOC_spec.md](../specs/CDOC_spec.md) — full CDOC format specification
-- [Embedded_HDOC_spec.md](../specs/Embedded_HDOC_spec.md) — Embedded HDOC specification
-- [Embedded_CDOC_spec.md](../specs/Embedded_CDOC_spec.md) — Embedded CDOC specification
-- [Embedded_CONDOC_spec.md](../specs/Embedded_CONDOC_spec.md) — Embedded CONDOC specification
-- [Static_comments_spec.md](../specs/Static_comments_spec.md) — comments JSON format
+The specs are maintained in a separate repository, [kgcoder/readers-web-specs](https://github.com/kgcoder/readers-web-specs), under `specs/`. All spec changes are made there, not in this plugin:
+- `hdoc.md`, `cdoc.md`, `condoc.md` — full format specifications
+- `embedded-hdoc.md`, `embedded-cdoc.md`, `embedded-condoc.md` — embedded variants
+- `connections.md` — connection objects
+- `static-comments.md` — comments JSON format
+- `parsing-rules.md` — parsing rules

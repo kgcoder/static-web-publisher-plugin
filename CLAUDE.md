@@ -19,7 +19,7 @@ Read the relevant file before working in that area:
 | [noinclude/dev-docs/display-modes.md](noinclude/dev-docs/display-modes.md) | The five display modes and how CDOC/CONDOC resolve them |
 | [noinclude/dev-docs/endpoints.md](noinclude/dev-docs/endpoints.md) | Rewrite rules / custom endpoints, static document files |
 | [noinclude/dev-docs/settings-and-meta.md](noinclude/dev-docs/settings-and-meta.md) | Post meta keys, `stwbpb_settings` option, republishing policy and RWRL draft |
-| [noinclude/specs/](noinclude/specs/) | Format specifications |
+| [kgcoder/readers-web-specs](https://github.com/kgcoder/readers-web-specs) | Format specifications (separate repo; make all spec changes there) |
 
 ## Key Rules
 

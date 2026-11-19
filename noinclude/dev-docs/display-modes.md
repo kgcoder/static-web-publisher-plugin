@@ -10,4 +10,4 @@ Each post or page can be served in one of five modes, configurable globally in S
 | `standalone_doc` | WordPress serves the raw document (HDOC/CDOC/CONDOC) at the post's URL with `Content-Type: text/plain`. |
 | `none` | The page is left completely untouched: no `#hdoc-content` wrapper, no `#hdoc-data` JSON, no reader template or assets. Regular WordPress rendering only. |
 
-CDOC and CONDOC posts always default to `doc_in_reader` unless explicitly set to `standalone_doc` — this includes `none`, which also collapses to `doc_in_reader` for these doc types since they have no plain-page content to fall back to.
+CDOC and CONDOC posts always default to `doc_in_reader` unless explicitly set to `standalone_doc` — this includes `none`, which also collapses to `doc_in_reader` for these doc types since they have no plain-page content to fall back to. In `doc_in_reader` mode the embedded CDOC/CONDOC source JSON in [templates/reader-template.php](../../templates/reader-template.php) always carries `"forced": true`; unlike HDOCs, site owners can't choose an unforced version.
