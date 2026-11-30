@@ -24,8 +24,7 @@ if (!$post) {
 
 $stwbpb_settings      = get_option('stwbpb_settings', []);
 $stwbpb_permalink            = get_permalink($post->ID);
-$title                = $post->post_title;
-$stwbpb_html_content          = $post->post_content;
+$title                = stwbpb_get_rendered_post_title($post);
 $stwbpb_connections_info     = get_post_meta($post->ID, '_static_web_connections_info', true);
 
 $stwbpb_doc_type = stwbpb_get_effective_doc_type($post);
@@ -40,15 +39,8 @@ if ($stwbpb_doc_type === 'CDOC') {
     $stwbpb_source_class = 'hdoc-content';
 }
 
-$stwbpb_embed_pattern = '/<!-- wp:embed \{"url":"https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)([^"]+)",.*\} -->.*<div class="wp-block-embed__wrapper">\s*(https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)[^<]+)\s*<\/div>.*<!-- \/wp:embed -->/sU';
-
-$stwbpb_html_content = preg_replace_callback($stwbpb_embed_pattern, function ($matches) {
-    $youtubeId = $matches[2];
-    return "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/$youtubeId\" frameborder=\"0\" allowfullscreen></iframe>";
-}, $stwbpb_html_content);
-
-$stwbpb_html_content = stwbpb_strip_wp_tags($stwbpb_html_content);
-$stwbpb_html_content = do_shortcode($stwbpb_html_content);
+// Only HDOC prints the post content.
+$stwbpb_html_content = ($stwbpb_doc_type === 'HDOC') ? stwbpb_get_rendered_post_content($post) : '';
 
 $stwbpb_allowed_tags = wp_kses_allowed_html('post');
 $stwbpb_allowed_tags['iframe'] = [

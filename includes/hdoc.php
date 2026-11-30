@@ -19,34 +19,59 @@ function stwbpb_strip_wp_tags($content) {
 }
 
 
+// Applies WordPress core's text-only transformations: curly quotes, dashes,
+// ellipses (wptexturize), smilies and "WordPress" capitalisation. Embedded
+// modes get these from the theme's the_content()/the_title(); Reader UI and
+// standalone HDOC apply them here so the text matches across modes and
+// flinks made in one mode don't break in another. Deliberately not the
+// full the_content chain: that would pull in markup other plugins add.
+// Each function honours the site's own settings (run_wptexturize filter,
+// use_smilies option), so a site that disables them stays consistent.
+function stwbpb_apply_core_text_filters($text, $with_smilies) {
+    $text = wptexturize($text);
+    if ($with_smilies) {
+        $text = convert_smilies($text);
+    }
+    return capital_P_dangit($text);
+}
+
+// The post's content for Reader UI and standalone HDOC: raw post_content
+// with YouTube embeds simplified, block markup stripped, core text filters
+// applied and shortcodes expanded (in the same order as the_content, so
+// shortcode output isn't texturized there either).
+function stwbpb_get_rendered_post_content($post) {
+    $content = $post->post_content;
+
+    $embed_pattern = '/<!-- wp:embed \{"url":"https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)([^"]+)",.*\} -->.*<div class="wp-block-embed__wrapper">\s*(https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)[^<]+)\s*<\/div>.*<!-- \/wp:embed -->/sU';
+    $content = preg_replace_callback($embed_pattern, function ($matches) {
+        $youtube_id = $matches[2];
+        return '<iframe width="560" height="315" src="https://www.youtube.com/embed/' . $youtube_id . '" frameborder="0" allowfullscreen="allowfullscreen"></iframe>';
+    }, $content);
+
+    $content = stwbpb_strip_wp_tags($content);
+    $content = stwbpb_apply_core_text_filters($content, true);
+    return do_shortcode($content);
+}
+
+// The post's title with the same core text filters as the_title (no
+// smilies there), entities decoded to real characters.
+function stwbpb_get_rendered_post_title($post) {
+    return stwbpb_decode_entities(stwbpb_apply_core_text_filters($post->post_title, false));
+}
+
+
 function stwbpb_send_hdoc_for_post($post){
     if ($post) {
-        
+
         $settings = get_option('stwbpb_settings', array()); // Ensure a default empty array
 
         $permalink = get_permalink($post->ID);
 
-        
-        $title = $post->post_title;
-        $htmlContent = $post->post_content;
+
+        $title = stwbpb_get_rendered_post_title($post);
+        $htmlContent = stwbpb_get_rendered_post_content($post);
 
         $connections_info = get_post_meta($post->ID, '_static_web_connections_info', true);
-
-
-   
-        $embedPattern = '/<!-- wp:embed \{"url":"https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)([^"]+)",.*\} -->.*<div class="wp-block-embed__wrapper">\s*(https:\/\/www\.youtube\.com\/(watch\?v=|embed\/)[^<]+)\s*<\/div>.*<!-- \/wp:embed -->/sU';
-        
-        $callback = function ($matches) {
-            $youtubeId = $matches[2];
-            $width = 560;
-            $height = 315;
-            return "<iframe width=\"$width\" height=\"$height\" src=\"https://www.youtube.com/embed/$youtubeId\" frameborder=\"0\" allowfullscreen=\"allowfullscreen\"></iframe>";
-        };
-
-        $htmlContent = preg_replace_callback($embedPattern, $callback, $htmlContent);
-
-        $htmlContent = stwbpb_strip_wp_tags($htmlContent);
-        $htmlContent = do_shortcode($htmlContent);
 
 
         //$finalContent = '<h1>' . $title . "</h1>" .  $htmlContent;
