@@ -27,17 +27,9 @@ $stwbpb_permalink            = get_permalink($post->ID);
 $title                = stwbpb_get_rendered_post_title($post);
 $stwbpb_connections_info     = get_post_meta($post->ID, '_static_web_connections_info', true);
 
+// The Embedded CDOC/CONDOC JSON (#cdoc-data / #condoc-data) is printed in the
+// footer by stwbpb_output_xml(), like #hdoc-data.
 $stwbpb_doc_type = stwbpb_get_effective_doc_type($post);
-if ($stwbpb_doc_type === 'CDOC') {
-    $stwbpb_doc_source   = stwbpb_build_cdoc_source($post);
-    $stwbpb_source_class = 'cdoc-source';
-} elseif ($stwbpb_doc_type === 'CONDOC') {
-    $stwbpb_doc_source   = stwbpb_build_condoc_source($post);
-    $stwbpb_source_class = 'condoc-source';
-} else {
-    $stwbpb_doc_source   = null;
-    $stwbpb_source_class = 'hdoc-content';
-}
 
 // Only HDOC prints the post content.
 $stwbpb_html_content = ($stwbpb_doc_type === 'HDOC') ? stwbpb_get_rendered_post_content($post) : '';
@@ -168,10 +160,8 @@ if (!empty($stwbpb_connections_info)) {
 
                         <div id="CurrentDocumentBody">
                             <div id="CurrentDocumentHeader" class="HeaderDiv"><h1><?php echo esc_html($title); ?></h1></div>
-                            <div id="CurrentDocumentMainDiv" class="PresentationDiv<?php echo ($stwbpb_doc_source !== null) ? '' : ' hdoc-content'; ?>">
-                                <?php if ($stwbpb_doc_source !== null): ?>
-                                    <script type="application/json" style="display:none;" id="<?php echo esc_attr($stwbpb_source_class); ?>"><?php echo wp_json_encode(['source' => $stwbpb_doc_source, 'forced' => true]); ?></script>
-                                <?php elseif ($stwbpb_doc_type === 'HDOC'):
+                            <div id="CurrentDocumentMainDiv" class="PresentationDiv<?php echo ($stwbpb_doc_type === 'HDOC') ? ' hdoc-content' : ''; ?>">
+                                <?php if ($stwbpb_doc_type === 'HDOC'):
                                     echo wp_kses($stwbpb_html_content, $stwbpb_allowed_tags);
                                 elseif ($stwbpb_doc_type === 'CONDOC'): ?>
                                     <a id="MainDocDownloadLink">Download main document</a>

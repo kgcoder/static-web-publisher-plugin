@@ -40,6 +40,32 @@ function stwbpb_build_cdoc_source($post) {
     return $out;
 }
 
+// Data for the Embedded CDOC JSON (#cdoc-data). The title is not included:
+// clients take it from the page's <title>.
+function stwbpb_build_cdoc_data($post) {
+    $svg              = get_post_meta($post->ID, '_cdoc_svg', true);
+    $connections_info = get_post_meta($post->ID, '_static_web_connections_info', true);
+
+    $data = [
+        'forced' => true,
+        'svg'    => is_string($svg) ? trim($svg) : '',
+    ];
+
+    $connections = stwbpb_connections_info_to_array($connections_info);
+    if (!empty($connections)) {
+        $data['connections'] = $connections;
+    }
+
+    $rep_policy = stwbpb_get_effective_republishing_policy($post);
+    if ($rep_policy === 'explicit_allow') {
+        $data['republishing-policy'] = 'allow';
+    } elseif ($rep_policy === 'prohibit') {
+        $data['republishing-policy'] = 'do-not-republish';
+    }
+
+    return $data;
+}
+
 function stwbpb_send_cdoc_for_post($post) {
     if ($post) {
         header('Content-Type: text/plain');

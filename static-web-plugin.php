@@ -368,7 +368,10 @@ function stwbpb_output_xml() {
     $mode = stwbpb_get_doc_effective_display_mode($post);
     if ($mode === 'standalone_doc' || $mode === 'none') return;
     $type = stwbpb_get_effective_doc_type($post);
-    if ($type === 'CDOC' || $type === 'CONDOC') return;
+    if ($type === 'CDOC' || $type === 'CONDOC') {
+        stwbpb_output_embedded_cdoc_or_condoc_data($post, $type);
+        return;
+    }
 
     $removal_selectors = isset($settings['removal_selectors']) ? $settings['removal_selectors'] : '';
 
@@ -388,32 +391,14 @@ function stwbpb_output_xml() {
     $panels_escaped = stwbpb_get_panels($post);
 
     $connections_info = get_post_meta($post->ID, '_static_web_connections_info', true);
-    $connectionsSection = '';
-    if (!empty($connections_info)) {
-        $connectionsSection = '<docs>' . $connections_info . '</docs>';
-    }
-
- 
 
     $panels_obj = simplexml_load_string($panels_escaped, "SimpleXMLElement", LIBXML_NOCDATA);
-    $connections_obj = simplexml_load_string($connectionsSection, "SimpleXMLElement", LIBXML_NOCDATA);
-
 
     if(!empty($panels_obj)){
         $panels_array = stwbpb_xml_to_array_with_attributes($panels_obj);
     }
 
-    $connections_obj = simplexml_load_string($connectionsSection, "SimpleXMLElement", LIBXML_NOCDATA);
-
-    $connections_array = [];
-
-    if(!empty($connections_obj)){
-        // Handle multiple <doc> elements
-        foreach ($connections_obj->doc as $doc) {
-            $connections_array[] = stwbpb_xml_to_array_with_attributes($doc, 'doc');
-        }
-
-    }
+    $connections_array = stwbpb_connections_info_to_array($connections_info);
 
     $data = [];
 
@@ -460,6 +445,49 @@ function stwbpb_output_xml() {
     echo PHP_EOL .'</script>';
 
     // exit;
+}
+
+
+// Converts the _static_web_connections_info meta (a list of <doc> elements)
+// into the JSON connections structure shared by all embedded formats:
+// [{url, title, flinks: [...]}, ...]
+function stwbpb_connections_info_to_array($connections_info) {
+    $connections_array = [];
+    if (empty($connections_info)) return $connections_array;
+
+    $connections_obj = simplexml_load_string('<docs>' . $connections_info . '</docs>', "SimpleXMLElement", LIBXML_NOCDATA);
+    if (!empty($connections_obj)) {
+        foreach ($connections_obj->doc as $doc) {
+            $connections_array[] = stwbpb_xml_to_array_with_attributes($doc, 'doc');
+        }
+    }
+
+    return $connections_array;
+}
+
+
+// Prints the Embedded CDOC (#cdoc-data) or Embedded CONDOC (#condoc-data) JSON.
+function stwbpb_output_embedded_cdoc_or_condoc_data($post, $type) {
+    if ($type === 'CDOC') {
+        $data = stwbpb_build_cdoc_data($post);
+        $id   = 'cdoc-data';
+        if (empty($data['svg'])) return;
+    } else {
+        $data = stwbpb_build_condoc_data($post);
+        $id   = 'condoc-data';
+        if (empty($data['main'])) return;
+    }
+
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json === false) return;
+
+    // Keep the HTML parser from ending the <script> element early (e.g. at </svg>).
+    $json = str_replace('</', '<\/', $json);
+
+    echo '<script type="application/json" id="' . esc_attr($id) . '">' . PHP_EOL;
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because type="application/json" is treated as literal text
+    echo $json;
+    echo PHP_EOL . '</script>';
 }
 
 

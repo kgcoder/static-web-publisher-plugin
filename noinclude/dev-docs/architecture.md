@@ -36,7 +36,7 @@ The reader JS is authored as ES modules. In production (`WP_DEBUG` false) a mini
 
 [reader/](../../reader/) never talks to the host environment directly. Instead it calls `g.hostAdapter`, whose interface is documented in [reader/docs/host-adapter.md](../../reader/docs/host-adapter.md). This plugin's implementation is [adapter/HostAdapter.js](../../adapter/HostAdapter.js):
 
-- `initReader()` runs on `DOMContentLoaded`. It sets `g.adminBarHeight`, detects an embedded CDOC/CONDOC (`#cdoc-source` / `#condoc-source`) or falls back to the embedded HDOC in the page, applies the admin-configured font set and loads the document.
+- `initReader()` runs on `DOMContentLoaded`. It sets `g.adminBarHeight`, detects an embedded CDOC/CONDOC (`#cdoc-data` / `#condoc-data`) or falls back to the embedded HDOC in the page, applies the admin-configured font set and loads the document.
 - `fetchWebPage(url, options)` goes through this plugin's `/sw-proxy/` endpoint.
 - `getSetting`/`saveSetting` are stubs: this plugin has no per-visitor storage (theme and font set are site-wide, see the comment in that file).
 - DOM ids use a `-rwp` suffix so they don't collide with the extension's reader when the extension takes over a page.

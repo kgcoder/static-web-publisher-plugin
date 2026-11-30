@@ -59,25 +59,32 @@ export default class HostAdapter {
             let isEmbeddedCondoc = false
             let contentString = ''
             try {
-                const embeddedCdocScript = document.querySelector('#cdoc-source')
-                const source = JSON.parse(embeddedCdocScript.textContent).source;
-                if(source){
+                const embeddedCdocScript = document.querySelector('#cdoc-data')
+                const svg = JSON.parse(embeddedCdocScript.textContent).svg;
+                if(typeof svg === 'string' && svg.trim()){
                     isEmbeddedCdoc = true
-                    contentString = '<html><body>' + document.body.innerHTML + '</body></html>'
                 }
             } catch {
                 //do nothing
             }
-        
-            try {
-                const embeddedCondocScript = document.querySelector('#condoc-source')
-                const source = JSON.parse(embeddedCondocScript.textContent).source;
-                if(source){
-                    isEmbeddedCondoc = true
-                    contentString = '<html><body>' + document.body.innerHTML + '</body></html>'
+
+            if(!isEmbeddedCdoc){
+                try {
+                    const embeddedCondocScript = document.querySelector('#condoc-data')
+                    const main = JSON.parse(embeddedCondocScript.textContent).main;
+                    if(typeof main === 'string' && main.trim()){
+                        isEmbeddedCondoc = true
+                    }
+                } catch {
+                    //do nothing
                 }
-            } catch {
-                //do nothing
+            }
+
+            if(isEmbeddedCdoc || isEmbeddedCondoc){
+                // The embedded CDOC/CONDOC takes its title from the page's <title>
+                const titleElement = document.createElement('title')
+                titleElement.textContent = document.title
+                contentString = '<html><head>' + titleElement.outerHTML + '</head><body>' + document.body.innerHTML + '</body></html>'
             }
         
         

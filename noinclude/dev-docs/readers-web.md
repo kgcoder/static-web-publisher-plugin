@@ -25,8 +25,8 @@ There are three new standalone document formats and three equivalent embedded va
 Embedded versions **piggyback on regular HTML pages** — they serve both ordinary visitors and HDOC-aware clients from the same URL:
 
 - **Embedded HDOC** — the HTML page contains a `<div class="hdoc-content">` with the main content and a `<script type="application/json" id="hdoc-data">` block with structured metadata (header, panels, connections, removal-selectors).
-- **Embedded CDOC** — the reader template embeds the CDOC source in a `<script type="application/json" id="cdoc-source">` tag.
-- **Embedded CONDOC** — same pattern, using `id="condoc-source"`.
+- **Embedded CDOC** — a `<script type="application/json" id="cdoc-data">` block with structured data (`forced`, `svg`, `connections`, `republishing-policy`), printed in the footer by `stwbpb_output_xml()`. There is no title field; clients use the page's `<title>`.
+- **Embedded CONDOC** — same pattern, using `id="condoc-data"` (`description`, `forced`, `main`, `connections`).
 
 ### Visible Connections
 

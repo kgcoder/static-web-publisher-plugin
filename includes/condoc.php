@@ -36,6 +36,30 @@ function stwbpb_build_condoc_source($post) {
     return $out;
 }
 
+// Data for the Embedded CONDOC JSON (#condoc-data). The title is not included:
+// clients take it from the page's <title>.
+function stwbpb_build_condoc_data($post) {
+    $description      = get_post_meta($post->ID, '_condoc_description', true);
+    $main_url         = get_post_meta($post->ID, '_condoc_main_url', true);
+    $connections_info = get_post_meta($post->ID, '_static_web_connections_info', true);
+
+    $data = [];
+
+    if (!empty($description)) {
+        $data['description'] = stwbpb_decode_entities($description);
+    }
+
+    $data['forced'] = true;
+    $data['main']   = is_string($main_url) ? trim($main_url) : '';
+
+    $connections = stwbpb_connections_info_to_array($connections_info);
+    if (!empty($connections)) {
+        $data['connections'] = $connections;
+    }
+
+    return $data;
+}
+
 function stwbpb_send_condoc_for_post($post) {
     if ($post) {
         header('Content-Type: text/plain');
