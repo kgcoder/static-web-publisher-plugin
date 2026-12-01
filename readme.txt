@@ -4,7 +4,7 @@ Donate link: https://readersweb.org/donate
 Tags: reader, connections, hdoc, static, web
 Requires at least: 5.2
 Tested up to: 7.1
-Stable tag: 5.8.0
+Stable tag: 5.9.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -132,6 +132,9 @@ Yes. You can set a global default in Settings and override it per post or page i
 
 == Changelog ==
 
+= 5.9.0 =
+Some document formats were updated. Bug fixes.
+
 = 5.8.0 =
 The "forced" flag is now also added to embedded CDOCs and CONDOCs, not just HDOCs.
 
@@ -240,6 +243,9 @@ Initial release.
 
 
 == Upgrade Notice ==
+
+= 5.9.0 =
+No action required.
 
 = 5.8.0 =
 No action required.
