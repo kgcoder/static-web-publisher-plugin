@@ -58,6 +58,7 @@ function stwbpb_settings_page() {
         'rw_badge_text' => STWBPB_RW_BADGE_TEXT_DEFAULT,
         'rw_badge_popup_text' => STWBPB_RW_BADGE_POPUP_TEXT_DEFAULT,
         'show_post_nav' => false,
+        'disable_proxy' => false,
         'post_sidebar' => 'none',
         'page_sidebar' => 'none',
     );
@@ -198,6 +199,12 @@ function stwbpb_settings_page() {
                 <label>Text in the popup: </label>
                 <div class="spacerW10"></div>
                 <input class="single-text-input" type="text" name="stwbpb_settings[rw_badge_popup_text]" value="<?php echo esc_attr($settings['rw_badge_popup_text']); ?>" />
+            </div>
+
+            <div class="settings-option-div">
+                <label>Disable proxy endpoint (connected documents on other sites can then only be opened with the RW Reader extension)</label>
+                <div class="spacerW10"></div>
+                <input class="single-checkbox-input" type="checkbox" name="stwbpb_settings[disable_proxy]" value="1" <?php echo !empty($settings['disable_proxy']) ? 'checked' : ''; ?>/>
             </div>
 
             <h2>Header info (pages)</h2>
@@ -578,6 +585,7 @@ function stwbpb_settings_init() {
         'rw_badge_text' => STWBPB_RW_BADGE_TEXT_DEFAULT,
         'rw_badge_popup_text' => STWBPB_RW_BADGE_POPUP_TEXT_DEFAULT,
         'show_post_nav' => false,
+        'disable_proxy' => false,
         'post_sidebar' => array('sections' => array()),
     ));
 
@@ -604,6 +612,7 @@ function stwbpb_sanitize_settings($input) {
     $sanitized['show_promotion_button'] = boolval($input['show_promotion_button'] ?? false);
     $sanitized['show_post_nav'] = boolval($input['show_post_nav'] ?? false);
     $sanitized['show_rw_badge'] = boolval($input['show_rw_badge'] ?? false);
+    $sanitized['disable_proxy'] = boolval($input['disable_proxy'] ?? false);
     $sanitized['rw_badge_text']       = isset($input['rw_badge_text'])       ? sanitize_text_field($input['rw_badge_text'])       : '';
     $sanitized['rw_badge_popup_text'] = isset($input['rw_badge_popup_text']) ? sanitize_text_field($input['rw_badge_popup_text']) : '';
 

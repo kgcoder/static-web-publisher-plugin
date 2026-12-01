@@ -6,6 +6,14 @@ if (!defined('ABSPATH')) {
 
 
 function stwbpb_proxy_fetch() {
+    // Kill switch (Settings > "Disable proxy endpoint"). The header tells the reader
+    // to show the "use the extension" popup, even on a page cached before the switch.
+    if (stwbpb_is_proxy_disabled()) {
+        header('X-RW-Proxy-Disabled: 1');
+        status_header(403);
+        exit;
+    }
+
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Public proxy; auth is via allowlist check.
     $source_url  = isset($_GET['source_url'])  ? esc_url_raw(wp_unslash($_GET['source_url']))  : '';
     $target_url  = isset($_GET['target_url'])  ? esc_url_raw(wp_unslash($_GET['target_url']))  : '';
@@ -19,6 +27,12 @@ function stwbpb_proxy_fetch() {
 
     $post_id = url_to_postid($source_url);
     if (!$post_id) {
+        status_header(403);
+        exit;
+    }
+
+    $post = get_post($post_id);
+    if (!$post || stwbpb_get_doc_effective_display_mode($post) !== 'doc_in_reader') {
         status_header(403);
         exit;
     }
@@ -54,6 +68,12 @@ function stwbpb_proxy_fetch() {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Proxying raw remote content intentionally.
     echo wp_remote_retrieve_body($response);
     exit;
+}
+
+
+function stwbpb_is_proxy_disabled() {
+    $settings = get_option('stwbpb_settings', array());
+    return is_array($settings) && !empty($settings['disable_proxy']);
 }
 
 

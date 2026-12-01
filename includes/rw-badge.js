@@ -1,7 +1,9 @@
+// Loaded as a module (see rw-badge.php) so it can import the store URL.
+// The link element is created when the popup opens and removed when it closes,
+// so the URL never sits in the page markup.
+import { EXTENSION_URL } from './extension-url.js';
+
 (function () {
-    // The store URL lives only here: the link element is created when the
-    // popup opens and removed when it closes, so it never sits in the page markup.
-    var STORE_URL = 'https://chromewebstore.google.com/detail/rw-reader/hlckcdbgknflkkciojgdbhomdnegimbm';
 
     var overlay = null;
 
@@ -44,7 +46,7 @@
 
         var link = document.createElement('a');
         link.className = 'stwbpb-rw-badge-popup-link';
-        link.href = STORE_URL;
+        link.href = EXTENSION_URL;
         link.target = '_blank';
         // nofollow: search engines must not treat this badge link (shown on every
         // site using the plugin) as an endorsement / widget link scheme.

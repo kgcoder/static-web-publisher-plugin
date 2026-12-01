@@ -17,6 +17,93 @@ import g from '../reader/Globals.js'
 import { getHdocJsonAndContentFromCurrentDocument, parseHtmlPageWithEmbeddedHDoc } from '../reader/parsers/EmbHDOCParser.js'
 import { parseStaticContent } from "../reader/parsers/ParsingManager.js"
 import { addListenersToContainer, applyAllSavedSettings, dispatchReaderReady, loadUIAndIcons } from "../reader/readerStartUp.js"
+import { EXTENSION_URL } from '../includes/extension-url.js'
+
+
+// Shown when the site owner has disabled the proxy (Settings > "Disable proxy endpoint"):
+// explains why a connected document on another site can't be opened, and how the extension
+// gets around it. Uses the reader's popup styles (.swp-comment-popup*, reader/reader.css).
+// If several documents fail at once (e.g. "Download all connected documents"), they're
+// listed in one popup.
+function showCrossOriginPopup(url) {
+    const existing = document.querySelector('.rw-cross-origin-popup')
+    if (existing) {
+        const urls = existing.querySelector('.rw-cross-origin-urls')
+        const listed = Array.prototype.some.call(urls.children, item => item.textContent === url)
+        if (!listed) urls.appendChild(urlItem(url))
+        updateCrossOriginMessage(existing)
+        return
+    }
+
+    const overlay = document.createElement('div')
+    overlay.className = 'swp-comment-popup-overlay'
+
+    const popup = document.createElement('div')
+    popup.className = 'swp-comment-popup rw-cross-origin-popup'
+    popup.setAttribute('role', 'dialog')
+    popup.setAttribute('aria-modal', 'true')
+
+    const close = () => {
+        overlay.remove()
+        document.removeEventListener('keydown', onKeyDown)
+    }
+    const onKeyDown = e => { if (e.key === 'Escape') close() }
+
+    const closeBtn = document.createElement('button')
+    closeBtn.className = 'swp-comment-popup-close'
+    closeBtn.textContent = '✕'
+    closeBtn.title = 'Close'
+    closeBtn.setAttribute('aria-label', 'Close')
+    closeBtn.addEventListener('click', close)
+
+    const message = document.createElement('p')
+    message.className = 'rw-cross-origin-message'
+
+    const list = document.createElement('ul')
+    list.className = 'rw-cross-origin-urls'
+    list.appendChild(urlItem(url))
+
+    const workaround = document.createElement('p')
+    workaround.textContent = 'You can get around this restriction by installing the RW Reader extension and reloading this page.'
+
+    const link = document.createElement('a')
+    link.className = 'rw-cross-origin-extension-link'
+    link.href = EXTENSION_URL
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Get RW Reader for Chrome'
+
+    popup.append(closeBtn, message, list, workaround, link)
+    updateCrossOriginMessage(popup)
+    overlay.appendChild(popup)
+    overlay.addEventListener('click', e => { if (e.target === overlay) close() })
+    document.addEventListener('keydown', onKeyDown)
+    document.body.appendChild(overlay)
+    closeBtn.focus()
+}
+
+// One document, several documents on one other site, or documents on several sites.
+function updateCrossOriginMessage(popup) {
+    const urls = Array.prototype.map.call(popup.querySelectorAll('.rw-cross-origin-urls li'), item => item.textContent)
+    const hosts = new Set(urls.map(url => {
+        try {
+            return new URL(url).host
+        } catch (e) {
+            return url
+        }
+    }))
+    let text
+    if (urls.length === 1) text = "This document can't be loaded here because it's hosted on another site:"
+    else if (hosts.size === 1) text = "These documents can't be loaded here because they're hosted on another site:"
+    else text = "These documents can't be loaded here because they're hosted on other sites:"
+    popup.querySelector('.rw-cross-origin-message').textContent = text
+}
+
+function urlItem(url) {
+    const item = document.createElement('li')
+    item.textContent = url
+    return item
+}
 
 export default class HostAdapter {
 
@@ -135,6 +222,12 @@ export default class HostAdapter {
     async fetchWebPage(url, options) {
         options = options || {}
 
+        // Proxy switched off by the site owner: don't send a request that would be refused.
+        if (window.vcReaderData != null && window.vcReaderData.proxyDisabled) {
+            showCrossOriginPopup(url)
+            return {error: new Error('Proxy is disabled on this site: ' + url), text: ''}
+        }
+
         try {
             const proxyUrl = window.vcReaderData != null ? window.vcReaderData.proxyUrl : undefined
             if (!proxyUrl) throw new Error('Proxy URL not configured')
@@ -149,6 +242,10 @@ export default class HostAdapter {
             }
 
             const result = await fetch(proxyUrl + '?' + params)
+            // The page was rendered (or cached) before the proxy was disabled.
+            if (result.status === 403 && result.headers.get('X-RW-Proxy-Disabled') === '1') {
+                showCrossOriginPopup(url)
+            }
             if (!result.ok) throw new Error('Proxy error ' + result.status)
             const text = await result.text()
             return {text, error: ''}

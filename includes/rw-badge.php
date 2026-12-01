@@ -55,3 +55,11 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('stwbpb-rw-badge', $dir_url . 'rw-badge.css', [], filemtime($dir_path . 'rw-badge.css'));
     wp_enqueue_script('stwbpb-rw-badge', $dir_url . 'rw-badge.js', [], filemtime($dir_path . 'rw-badge.js'), true);
 });
+
+// rw-badge.js imports extension-url.js, so it has to be loaded as a module.
+add_filter('script_loader_tag', function ($tag, $handle) {
+    if ($handle === 'stwbpb-rw-badge') {
+        return str_replace('<script ', '<script type="module" ', $tag);
+    }
+    return $tag;
+}, 10, 2);

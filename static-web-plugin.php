@@ -337,9 +337,10 @@ add_action('wp_enqueue_scripts', function () {
     $open_in_new_tab_comments_label = stwbpb_get_text($settings, 'open_in_new_tab_label');
 
     wp_add_inline_script('swp-reader-js', sprintf(
-        'window.vcReaderData = { assetsUrl: %s, proxyUrl: %s, fontSet: %s, openInNewTabCommentsLabel: %s };',
+        'window.vcReaderData = { assetsUrl: %s, proxyUrl: %s, proxyDisabled: %s, fontSet: %s, openInNewTabCommentsLabel: %s };',
         wp_json_encode($reader_url . 'images/'),
         wp_json_encode(home_url('/sw-proxy/')),
+        wp_json_encode(stwbpb_is_proxy_disabled()),
         wp_json_encode($fontset),
         wp_json_encode($open_in_new_tab_comments_label)
     ), 'before');
