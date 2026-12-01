@@ -117,7 +117,23 @@ export default class HostAdapter {
     
     shouldBlockCrossOriginCommentsRequests = true
     isPromotionalButtonSupported = true
-    
+
+    // Set when the proxy answers with X-RW-Proxy-Disabled (page rendered or cached
+    // before the site owner disabled it), so later documents aren't attempted either.
+    proxyFoundDisabled = false
+
+    // Pages on other sites are fetched through the proxy, unless the site owner has
+    // disabled it (Settings > "Disable proxy endpoint"). The reader then doesn't try
+    // to load them and calls showCrossOriginFetchBlocked() instead.
+    get canFetchCrossOriginPages() {
+        const disabledInSettings = window.vcReaderData != null && !!window.vcReaderData.proxyDisabled
+        return !disabledInSettings && !this.proxyFoundDisabled
+    }
+
+    showCrossOriginFetchBlocked(url) {
+        showCrossOriginPopup(url)
+    }
+
     constructor(){
         this.initReader()
     }
@@ -222,12 +238,6 @@ export default class HostAdapter {
     async fetchWebPage(url, options) {
         options = options || {}
 
-        // Proxy switched off by the site owner: don't send a request that would be refused.
-        if (window.vcReaderData != null && window.vcReaderData.proxyDisabled) {
-            showCrossOriginPopup(url)
-            return {error: new Error('Proxy is disabled on this site: ' + url), text: ''}
-        }
-
         try {
             const proxyUrl = window.vcReaderData != null ? window.vcReaderData.proxyUrl : undefined
             if (!proxyUrl) throw new Error('Proxy URL not configured')
@@ -243,7 +253,9 @@ export default class HostAdapter {
 
             const result = await fetch(proxyUrl + '?' + params)
             // The page was rendered (or cached) before the proxy was disabled.
+            // From now on the reader won't try (see canFetchCrossOriginPages).
             if (result.status === 403 && result.headers.get('X-RW-Proxy-Disabled') === '1') {
+                this.proxyFoundDisabled = true
                 showCrossOriginPopup(url)
             }
             if (!result.ok) throw new Error('Proxy error ' + result.status)
